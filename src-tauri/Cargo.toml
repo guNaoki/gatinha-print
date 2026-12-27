@@ -1,0 +1,23 @@
+[package]
+name = "gatinha"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "gatinha_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+btleplug = "0.13"
+tokio = { version = "1", features = ["time", "sync"] }
+futures = "0.3"
+uuid = "1"
+
+[profile.release]
+strip = true
+lto = true

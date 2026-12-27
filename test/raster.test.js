@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toBits } from '../js/raster.js';
+import { toBits } from '../src/raster.js';
 
 const gray = (w, h, v) => new Float32Array(w * h).fill(v);
 

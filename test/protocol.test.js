@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crc8, frame, packRow, buildJob, WIDTH, FEED } from '../js/protocol.js';
+import { crc8, frame, packRow, buildJob, WIDTH, FEED } from '../src/protocol.js';
 
 const hex = a => [...a].map(b => b.toString(16).padStart(2, '0')).join(' ');
 

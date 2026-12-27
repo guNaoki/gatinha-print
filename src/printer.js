@@ -1,20 +1,30 @@
+// Duas formas de falar com a impressora: Web Bluetooth (navegador/celular) e Rust (app do computador).
+import { invoke, isTauri } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import { SERVICE, WRITE_CHAR, NOTIFY_CHAR } from './protocol.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PAUSE = '51,120,174,1,1,0,16,112,255';
 const RESUME = '51,120,174,1,1,0,0,0,255';
 
-export class Printer extends EventTarget {
+class WebPrinter extends EventTarget {
   device = null; tx = null; paused = false; chunk = 180;
 
   get connected() { return !!(this.device?.gatt.connected && this.tx); }
+  get name() { return this.device?.name ?? ''; }
 
   async connect() {
     if (!navigator.bluetooth) throw new Error('Este navegador não acessa Bluetooth. Use o Chrome ou o Edge.');
-    const device = await navigator.bluetooth.requestDevice({
-      filters: [{ namePrefix: 'MX' }, { services: [SERVICE] }],
-      optionalServices: [SERVICE, 0xaf30],
-    });
+    let device;
+    try {
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{ namePrefix: 'MX' }, { services: [SERVICE] }],
+        optionalServices: [SERVICE, 0xaf30],
+      });
+    } catch (err) {
+      if (err.name === 'NotFoundError') throw new Error('Nenhuma impressora escolhida. Ligue a gatinha e feche o app Fun Print.');
+      throw err;
+    }
     device.addEventListener('gattserverdisconnected', () => {
       this.tx = null;
       this.dispatchEvent(new Event('change'));
@@ -36,7 +46,7 @@ export class Printer extends EventTarget {
     this.dispatchEvent(new Event('change'));
   }
 
-  disconnect() { this.device?.gatt.disconnect(); }
+  async disconnect() { this.device?.gatt.disconnect(); }
 
   async send(data, onProgress = () => {}) {
     for (let at = 0; at < data.length;) {
@@ -59,3 +69,30 @@ export class Printer extends EventTarget {
     }
   }
 }
+
+class NativePrinter extends EventTarget {
+  name = ''; connected = false; progress = () => {};
+
+  constructor() {
+    super();
+    listen('printer-progress', e => this.progress(e.payload));
+    listen('printer-gone', () => this.#set(''));
+  }
+
+  #set(name) {
+    this.name = name; this.connected = !!name;
+    this.dispatchEvent(new Event('change'));
+  }
+
+  async connect() { this.#set(await invoke('printer_connect')); }
+  async disconnect() { await invoke('printer_disconnect'); this.#set(''); }
+
+  async send(data, onProgress = () => {}) {
+    this.progress = onProgress;
+    try { await invoke('printer_send', data); }
+    finally { this.progress = () => {}; }
+  }
+}
+
+export const native = isTauri();
+export const createPrinter = () => (native ? new NativePrinter() : new WebPrinter());

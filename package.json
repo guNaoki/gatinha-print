@@ -1,1 +1,27 @@
-{ "name": "gatinha", "private": true, "type": "module", "scripts": { "test": "node --test", "start": "node serve.js" } }
+{
+  "name": "gatinha",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test",
+    "tauri": "tauri",
+    "app": "tauri dev",
+    "app:build": "tauri build"
+  },
+  "dependencies": {
+    "@fontsource/caveat": "^6.0.1",
+    "@fontsource/fredoka": "^6.0.0",
+    "@fontsource/nunito": "^6.0.1",
+    "@fontsource/playfair-display": "^6.0.1",
+    "@fontsource/space-mono": "^6.0.1",
+    "@tauri-apps/api": "^2.13.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "vite": "^8.4.6"
+  }
+}
