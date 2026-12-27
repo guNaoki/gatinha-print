@@ -1,0 +1,3 @@
+{ "name": "Gatinha — impressora MX10", "short_name": "Gatinha", "lang": "pt-BR", "start_url": "./", "display": "standalone",
+  "background_color": "#e8f3f0", "theme_color": "#2f6f68",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }
